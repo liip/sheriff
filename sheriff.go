@@ -86,9 +86,11 @@ func Marshal(options *Options, data interface{}) (interface{}, error) {
 	}
 	t := v.Type()
 
-	// Initialise nestedGroupsMap,
-	// TODO: this may impact the performance, find a better place for this.
+	// Keep defaults and inherited groups local to this call. Recursive calls
+	// receive the initialized copy so embedded fields still inherit their groups.
 	if options.nestedGroupsMap == nil {
+		local := *options
+		options = &local
 		options.nestedGroupsMap = make(map[string][]string)
 	}
 
